@@ -44,8 +44,16 @@ def load_data(train_frac=0.9):
 
     return chars, encode, decode, data[:bound], data[bound:]
 
-# Step 2 - get_batch (not yet solved)
-# TODO: implement
+# Step 2 - get_batch
+import torch
+
+def get_batch(data, block_size, batch_size, generator=None):
+    """Random (batch_size, block_size) chunks x of data and their next-token targets y."""
+    starts = torch.randint(len(data) - block_size,
+                           (batch_size,), generator=generator)
+    x = torch.stack([data[start:start+block_size] for start in starts])
+    y = torch.stack([data[start+1:start+block_size+1] for start in starts])
+    return x, y
 
 # Step 3 - BigramLanguageModel (not yet solved)
 # TODO: implement
