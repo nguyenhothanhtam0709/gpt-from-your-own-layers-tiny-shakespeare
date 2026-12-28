@@ -1,0 +1,82 @@
+"""
+GPT From Your Own Layers: Tiny Shakespeare
+
+Assembled from your step-by-step solutions.
+"""
+
+import numpy as np
+
+# Step 1 - load_data
+import os
+import tempfile
+import urllib.request
+from pathlib import Path
+import torch
+
+
+def _load_file():
+    path = Path(tempfile.gettempdir()) / "tinyshakespeare.txt"
+    if not path.exists():
+        tmp = path.with_suffix('.part')
+        urllib.request.urlretrieve("https://raw.githubusercontent.com/karpathy/char-rnn/master/data/tinyshakespeare/input.txt",
+                                   tmp)
+        tmp.replace(path)
+    with open(path) as f:
+        return f.read()
+
+
+def load_data(train_frac=0.9):
+    """Return (chars, encode, decode, train_data, val_data) for Tiny Shakespeare, one id per character."""
+    corpus = _load_file()
+    chars = sorted(set(corpus))
+
+    idx_to_token = chars
+    token_to_idx = {token: idx for idx, token in enumerate(idx_to_token)}
+
+    def encode(s: str) -> list[int]:
+        return [token_to_idx[c] for c in s]
+
+    def decode(idx: list[int]) -> str:
+        return "".join([idx_to_token[id] for id in idx])
+
+    bound = int(len(corpus) * train_frac)
+    data = torch.tensor(encode(corpus), dtype=torch.long)
+
+    return chars, encode, decode, data[:bound], data[bound:]
+
+# Step 2 - get_batch (not yet solved)
+# TODO: implement
+
+# Step 3 - BigramLanguageModel (not yet solved)
+# TODO: implement
+
+# Step 4 - generate (not yet solved)
+# TODO: implement
+
+# Step 5 - train (not yet solved)
+# TODO: implement
+
+# Step 6 - estimate_loss (not yet solved)
+# TODO: implement
+
+# Step 7 - average_past (not yet solved)
+# TODO: implement
+
+# Step 8 - Head (not yet solved)
+# TODO: implement
+
+# Step 9 - MultiHeadAttention (not yet solved)
+# TODO: implement
+
+# Step 10 - FeedForward (not yet solved)
+# TODO: implement
+
+# Step 11 - LayerNorm (not yet solved)
+# TODO: implement
+
+# Step 12 - Block (not yet solved)
+# TODO: implement
+
+# Step 13 - GPTLanguageModel (not yet solved)
+# TODO: implement
+
