@@ -126,8 +126,31 @@ def train(model, data, block_size, batch_size, steps, lr=1e-3, generator=None):
         losses.append(float(loss.item()))
     return losses
 
-# Step 6 - estimate_loss (not yet solved)
-# TODO: implement
+# Step 6 - estimate_loss
+import torch
+
+def estimate_loss(model, splits, block_size, batch_size, eval_iters, generator=None):
+    """Mean loss over eval_iters batches for each named split, in evaluation mode, as floats."""
+    was_training = model.training
+    model.eval()
+    results = {}
+    try:
+        with torch.no_grad():
+            for stage, data in splits.items():
+                loss_total = 0
+                for _ in range(eval_iters):
+                    x, y = get_batch(
+                        data,
+                        block_size,
+                        batch_size,
+                        generator=generator
+                    )
+                    _, loss = model(x, y)
+                    loss_total += loss.item()
+                results[stage] = loss_total / eval_iters
+        return results
+    finally:
+        model.train(was_training)
 
 # Step 7 - average_past (not yet solved)
 # TODO: implement
