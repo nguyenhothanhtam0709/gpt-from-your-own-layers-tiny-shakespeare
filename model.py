@@ -79,8 +79,30 @@ class BigramLanguageModel(nn.Module):
             )
             return logits, loss
 
-# Step 4 - generate (not yet solved)
-# TODO: implement
+# Step 4 - generate
+import torch
+import torch.nn.functional as F
+
+def generate(model, idx, max_new_tokens, block_size, generator=None):
+    """Append max_new_tokens sampled tokens to idx (B, T)."""
+    was_training = model.training
+    model.eval()
+
+    try:
+        with torch.no_grad():
+            for _ in range(max_new_tokens):
+                context = idx[:, -block_size:]
+                logits, _ = model(context)
+
+                probs = F.softmax(logits[:, -1, :], dim=-1)
+                next_id = torch.multinomial(
+                    probs, num_samples=1, generator=generator
+                )
+                idx = torch.cat((idx, next_id), dim=1)
+
+        return idx
+    finally:
+        model.train(was_training)
 
 # Step 5 - train (not yet solved)
 # TODO: implement
